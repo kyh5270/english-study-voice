@@ -1,0 +1,21 @@
+name: Pages 배포
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: mkdir site && cp -r voice voice-gb README.md site/ && du -sm site && test "$(du -sm site | cut -f1)" -lt 950
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
